@@ -1,12 +1,27 @@
 (function () {
   'use strict';
   var C = window.SORIEN || {};
-  var tiers = (C.tiers || []).slice().sort(function (a, b) { return b.min - a.min; });
-  var form = document.getElementById('pre');
-  if (!form) return;
+  var P = C.estGelato || 50;
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 右下角：回到最上方
+  var toTop = document.getElementById('toTop');
+  if (toTop) {
+    var onScroll = function () { toTop.classList.toggle('show', (window.scrollY || window.pageYOffset) > 640); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    });
+  }
+
+  var form = document.getElementById('pre');
+  if (!form) return;
   var est = $('#estimate'), msg = $('#formMsg'), btn = $('#submitBtn');
   var sorbetBox = $('.sorbet-qty', form);
 
@@ -19,16 +34,7 @@
     var r = form.querySelector('input[name=wantSorbet]:checked');
     return r ? r.value : '';
   }
-  function tierFor(total) {
-    for (var i = 0; i < tiers.length; i++) if (total >= tiers[i].min) return tiers[i];
-    return null;
-  }
-  function shipText(total) {
-    if (total > 24) return '寄同一個地點：7-11 冷凍取貨免運；宅配免第一箱運費，超過約 24 杯分箱的部分每箱 ' + C.ship.home;
-    if (total >= 18) return '寄同一個地點：7-11 冷凍取貨、宅配都免運';
-    if (total >= 12) return '寄同一個地點：7-11 冷凍取貨免運（宅配運費 ' + C.ship.home + '）';
-    return '運費另計（7-11 冷凍取貨 ' + C.ship.store + '、宅配 ' + C.ship.home + '）';
-  }
+  function clean(v) { return String(v || '').trim(); }
 
   // 杯數快選
   function syncChips() {
@@ -63,32 +69,56 @@
     syncChips();
     var g = num('gelato');
     var s = wantSorbet() === 'yes' ? num('sorbet') : 0;
-    var total = g + s;
-    if (!total) { est.innerHTML = ''; return; }
-    if (total < C.minCups) {
-      est.innerHTML = '目前 ' + total + ' 杯。早鳥登記 Gelato＋雪酪合計 ' + C.minCups + ' 杯起。';
-      return;
-    }
-    var t = tierFor(total);
+    if (!g && !s) { est.innerHTML = ''; return; }
     var lines = [];
-    if (g) lines.push('Gelato ' + g + ' 杯 × ' + t.gelato + ' ＝ ' + fmt(g * t.gelato));
-    if (s) lines.push('雪酪 ' + s + ' 杯 × ' + t.sorbet + ' ＝ ' + fmt(s * t.sorbet));
-    var sum = g * t.gelato + s * t.sorbet;
+    if (g) lines.push('芒果 Gelato ' + g + ' 杯 × 約 ' + P + ' ＝ 約 NT$ <b>' + fmt(g * P) + '</b>');
+    if (s) lines.push('芒果雪酪 ' + s + ' 杯（價格開做時通知）');
     est.innerHTML = lines.join('<br>') +
-      '<br>預估 NT$ <b>' + fmt(sum) + '</b>' +
-      '<span class="est-sub">' + shipText(total) + '。實際金額開賣時再跟你確認，現在不用付款。</span>';
+      '<span class="est-sub">成本價預估，不含運費。實際金額開賣時再跟你確認，現在不用付款。</span>';
   }
+
+  // 用 LINE 預購：打開 Sorien 的 LINE 聊天室並帶入預購格式（表單填了什麼就一起帶過去）
+  function lineText() {
+    var g = num('gelato'), ws = wantSorbet(), s = ws === 'yes' ? num('sorbet') : 0;
+    var ship = (form.querySelector('input[name=ship]:checked') || {}).value || '';
+    return [
+      '【Sorien 預購】',
+      '姓名：' + clean(form.elements.name.value),
+      '手機：' + clean(form.elements.phone.value),
+      'Gelato 杯數：' + (g || ''),
+      '雪酪杯數（想吃再填）：' + (s || ''),
+      '收件方式（7-11／宅配／還不確定）：' + ship,
+      '想說的話：' + clean(form.elements.note.value)
+    ].join('\n');
+  }
+  function lineHref() {
+    return 'https://line.me/R/oaMessage/' + encodeURIComponent(C.lineId || '@688lywnv') + '/?' + encodeURIComponent(lineText());
+  }
+  // 電腦打不開 LINE 聊天室：電腦版藏按鈕、改顯示 QR
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  document.documentElement.classList.toggle('is-desk', !isMobile);
+  $$('.line-pre').forEach(function (a) {
+    a.href = lineHref();
+    a.addEventListener('click', function (e) {
+      if (!isMobile) {
+        e.preventDefault();
+        var q = $('.line-desk');
+        if (q) q.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+        return;
+      }
+      a.href = lineHref();
+    });
+  });
 
   // 隱私告知連結：打開那一段
   $$('.open-privacy').forEach(function (a) {
     a.addEventListener('click', function () { var d = document.getElementById('privacy'); if (d) d.open = true; });
   });
 
-  // LINE 官方帳號（有填網址才出現）
+  // LINE 官方帳號加好友按鈕
   if (C.lineUrl) {
     $$('.line-cta').forEach(function (el) { el.hidden = false; });
     ['lineBtn', 'lineBtn2'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = C.lineUrl; });
-    $$('.line-link').forEach(function (a) { a.href = C.lineUrl; });
   }
 
   function fail(text, el) {
@@ -96,7 +126,6 @@
     if (el) { el.classList.add('bad'); el.focus({ preventScroll: false }); }
     return false;
   }
-  function clean(v) { return String(v || '').trim(); }
 
   function validate(d) {
     $$('.bad', form).forEach(function (el) { el.classList.remove('bad'); });
@@ -105,7 +134,7 @@
     if (!/^(?:\+?886|0)\d{8,9}$/.test(d.phone)) return fail('手機號碼格式看起來不對，例：0912345678。', form.elements.phone);
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return fail('Email 格式看起來不對。', form.elements.email);
     if (!d.wantSorbet) return fail('請選擇要不要再吃到芒果雪酪。', form.querySelector('input[name=wantSorbet]'));
-    if (d.gelato + d.sorbet < C.minCups) return fail('Gelato＋雪酪合計至少 ' + C.minCups + ' 杯。', form.elements.gelato);
+    if (d.gelato + d.sorbet < (C.minCups || 1)) return fail('請填想要的杯數。', form.elements.gelato);
     if (!d.consent) return fail('請勾選同意個人資料蒐集告知。', form.elements.consent);
     return true;
   }
@@ -126,7 +155,7 @@
       consent: form.elements.consent.checked,
       website: clean(form.elements.website.value),
       page: location.pathname + location.search,
-      v: 1
+      v: 2
     };
     if (!validate(d)) return;
     if (!C.endpoint) { fail('登記系統還在準備中，請直接來電 ' + C.phone + ' 或來信 ' + C.email + '。'); return; }
@@ -143,14 +172,14 @@
           rate: '短時間內送出太多次了，請稍後再試，或直接來電 ' + C.phone + '。',
           phone: '手機號碼格式看起來不對，例：0912345678。',
           email: 'Email 格式看起來不對。',
-          qty: 'Gelato＋雪酪合計至少 ' + C.minCups + ' 杯。',
+          qty: '請填想要的杯數。',
           busy: '登記的人有點多，請再按一次送出。'
         };
-        fail(map[res && res.error] || ('送出時出了點問題，請再按一次。還是不行的話，直接來電 ' + C.phone + ' 或來信 ' + C.email + '。'));
+        fail(map[res && res.error] || ('送出時出了點問題，請再按一次。還是不行的話，直接來電 ' + C.phone + ' 或改用 LINE 預購。'));
       })
       .catch(function () {
         clearTimeout(timer);
-        fail('網路好像不太穩，沒有送出去。請再按一次；還是不行的話，直接來電 ' + C.phone + ' 或來信 ' + C.email + '。');
+        fail('網路好像不太穩，沒有送出去。請再按一次；還是不行的話，直接來電 ' + C.phone + ' 或改用 LINE 預購。');
       })
       .then(function () { btn.disabled = false; btn.textContent = '送出預購登記（不用付款）'; });
   });
@@ -159,13 +188,13 @@
     var parts = [];
     if (d.gelato) parts.push('芒果 Gelato ' + d.gelato + ' 杯');
     parts.push(d.wantSorbet === 'yes' ? ('想再吃雪酪' + (d.sorbet ? ' ' + d.sorbet + ' 杯' : '')) : '雪酪這次先不用');
-    var sum = 'est' in res ? '預估 NT$' + fmt(res.est) + '（開賣時確認）' : '';
+    var g = d.gelato ? '預估約 NT$' + fmt(res.est != null ? res.est : d.gelato * P) + '（成本價，不含運費，開賣時確認）' : '';
     $('#doneNo').textContent = res.no || '';
-    $('#doneSummary').textContent = d.name + '：' + parts.join('、') + (sum ? '。' + sum : '') + (d.ship ? '。收件：' + d.ship : '');
+    $('#doneSummary').textContent = d.name + '：' + parts.join('、') + (g ? '。' + g : '') + (d.ship ? '。收件：' + d.ship : '');
     form.hidden = true;
     $('#done').hidden = false;
     try { localStorage.setItem('sorien_pre_no', res.no || ''); } catch (_) {}
-    document.getElementById('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('form').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
 
   $('#againBtn').addEventListener('click', function () {

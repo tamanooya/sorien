@@ -12,7 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 .nw{white-space:nowrap}
-.latin,.chips button,.stepper input,.price td.p,.estimate b,.timeline .yr,.done-no strong,.sorbet-prices b{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.latin,.chips button,.stepper input,.cost-v b,.estimate b,.timeline .yr,.done-no strong{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.85;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
@@ -108,31 +108,9 @@ h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.5;color
 /* ---------- 早鳥預購 ---------- */
 .sec-pre{background:#EEE9DC;border-top:1px solid var(--line)}
 .lead{font-size:16px}
-.price-block{background:var(--paper-2);border:1px solid var(--green);padding:20px 16px 14px;margin:30px 0 26px}
-.price-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.price-head h3{font-size:18px}
-.dog{width:74px;height:auto;margin-top:-34px}
-.price{width:100%;border-collapse:collapse;font-size:14px}
-.price th{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-align:left;padding:8px 4px;border-bottom:1px solid var(--green)}
-.price td{padding:11px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
-.price td:first-child{white-space:nowrap}
-.price td em{display:block;font-style:normal;font-size:11px;color:var(--straw-text)}
-.price td.p{font-family:var(--latin);font-weight:600;font-size:26px;color:var(--green);line-height:1}
-.price td:nth-child(3){color:var(--muted);font-size:12.5px;white-space:nowrap}
-.price tr.best td{background:rgba(181,130,75,.12)}
-.tg{display:inline-block;border:1px solid var(--green);color:var(--green);font-size:11px;line-height:1.5;padding:1px 6px;white-space:nowrap}
-.tg.off{border-color:rgba(30,33,30,.3);color:var(--muted)}
-.price-block .small{margin:12px 0 0}
 .sorbet-block{border-left:3px solid var(--straw);padding:2px 0 2px 16px;margin:0 0 26px}
 .sorbet-block h3{margin-bottom:6px}
 .sorbet-block p{font-size:15px}
-.sorbet-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);margin:10px 0 6px!important}
-.sorbet-prices{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line);max-width:420px}
-.sorbet-prices li{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted)}
-.sorbet-prices b{font-family:var(--latin);font-weight:600;font-size:21px;color:var(--green)}
-.rules{list-style:none;font-size:14px;margin-bottom:34px;max-width:40em}
-.rules li{position:relative;padding:5px 0 5px 16px;color:#38413b}
-.rules li::before{content:"";position:absolute;left:0;top:15px;width:6px;height:1px;background:var(--straw)}
 
 /* 表單 */
 .form-box{background:var(--paper-2);border:1px solid var(--green);padding:24px 18px 26px;scroll-margin-top:16px}
@@ -234,12 +212,66 @@ details .small{margin:0 0 4px}
   .timeline{display:grid;grid-template-columns:repeat(4,1fr);border-left:0;border-top:1px solid var(--line);margin-left:0;padding-top:0}
   .timeline li{padding:26px 18px 0 0}
   .timeline li::before{left:0;top:-5px}
-  .price-block,.form-box{padding:30px}
+  .cost,.form-box{padding:30px}
   .form-box{max-width:640px}
-  .price{font-size:15px}
   .namecard{grid-template-columns:.8fr 1.2fr;align-items:center;padding:40px}
   .nc-brand{border-bottom:0;border-right:1px solid var(--line-light);padding:0 28px 0 0}
   .seal{width:200px;height:200px}
 }
 @media (min-width:860px){.m-only{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scroll-cue span{animation:none}}
+
+/* ---------- 前往預購（跳轉） ---------- */
+.hero-cta{margin-top:22px;display:inline-flex;align-items:center;gap:12px}
+.hero-cta span,.pre-strip .btn span{font-family:var(--mono);font-weight:400}
+.jump{display:inline-flex;align-items:center;gap:12px;margin-top:4px;padding:8px 0 6px;border-bottom:1px solid var(--straw);color:var(--green);font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.1em;text-decoration:none}
+.jump i{font-style:normal;font-family:var(--mono);font-weight:400;transition:transform .2s}
+.jump:hover i{transform:translateY(3px)}
+.pre-strip{margin-top:30px;border:1px solid var(--green);background:var(--paper-2);padding:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px}
+.pre-strip p{margin:0!important;display:flex;flex-direction:column;gap:2px;max-width:none}
+.pre-strip b{font-family:var(--serif);color:var(--green);font-size:18px;letter-spacing:.04em}
+.pre-strip p span{font-size:13.5px;color:var(--muted)}
+.pre-strip .btn{display:inline-flex;gap:10px;align-items:center}
+
+/* ---------- 預購：成本價 ---------- */
+.cost{background:var(--paper-2);border:1px solid var(--green);padding:22px 18px 18px;margin:30px 0 26px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+.cost-k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);margin:0 0 2px!important}
+.cost-v{margin:0!important;color:var(--green);display:flex;align-items:baseline;gap:6px}
+.cost-v span{font-size:15px;font-weight:500}
+.cost-v b{font-family:var(--latin);font-weight:600;font-size:66px;line-height:1}
+.cost-s{font-size:13.5px;color:var(--muted);margin:6px 0 0!important}
+.cost .dog{width:96px;height:auto}
+.cost-note{grid-column:1/-1;font-size:14px;color:#38413b;margin:16px 0 0!important;padding-top:14px;border-top:1px solid var(--line);max-width:none!important}
+
+/* 兩種預購方式 */
+.ways{margin:0 0 30px}
+.ways-k{font-family:var(--serif);font-weight:700;color:var(--green);font-size:18px;margin-bottom:12px!important}
+.ways-grid{display:grid;gap:12px}
+.way{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--green);background:var(--paper-2);padding:18px;text-decoration:none;color:var(--ink)}
+.way-n{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--straw-text)}
+.way b{font-family:var(--serif);font-size:18px;color:var(--green);letter-spacing:.04em}
+.way>span:not(.way-n){font-size:14px;color:#38413b;line-height:1.75}
+a.way i{position:absolute;right:18px;top:16px;font-style:normal;font-family:var(--mono);color:var(--green);font-size:18px}
+a.way:hover{background:#fff}
+.way .btn{margin-top:12px;font-size:15px;padding:12px 20px}
+.line-desk{display:none}
+.is-desk .line-desk{display:flex;gap:14px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);width:100%}
+.is-desk .way .line-pre{display:none}
+.line-desk img{width:104px;height:104px;flex:none;image-rendering:pixelated}
+.line-desk span{font-size:13px;color:var(--muted);line-height:1.7}
+.form-alt{font-size:14px;color:var(--muted);text-align:center;margin:14px auto 0!important}
+.form-alt a{color:var(--green);font-weight:700}
+
+/* 回到最上方 */
+.totop{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;width:50px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--green);color:var(--paper);border:1px solid var(--paper);outline:1px solid var(--green);text-decoration:none;line-height:1;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility .25s}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop span{font-size:18px}
+.totop small{font-family:var(--mono);font-size:9px;letter-spacing:.18em;margin-top:4px;padding-left:.18em}
+.totop:hover{background:var(--green-2)}
+
+@media (min-width:860px){
+  .ways-grid{grid-template-columns:1fr 1fr;align-items:start}
+  .cost .dog{width:120px}
+  .totop{right:24px;bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){.totop{transition:none}}
