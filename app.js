@@ -24,7 +24,7 @@
     return null;
   }
   function shipText(total) {
-    if (total >= 50) return '寄同一個地點免運';
+    if (total > 24) return '寄同一個地點：7-11 冷凍取貨免運；宅配免第一箱運費，超過約 24 杯分箱的部分每箱 ' + C.ship.home;
     if (total >= 18) return '寄同一個地點：7-11 冷凍取貨、宅配都免運';
     if (total >= 12) return '寄同一個地點：7-11 冷凍取貨免運（宅配運費 ' + C.ship.home + '）';
     return '運費另計（7-11 冷凍取貨 ' + C.ship.store + '、宅配 ' + C.ship.home + '）';
