@@ -20,6 +20,10 @@
     });
   }
 
+  // 掃明信片 QR 進來（?from=card）：顯示「謝謝品嚐芒果雪酪」提示列
+  var cardNote = document.getElementById('cardNote');
+  if (cardNote && /[?&]from=card(?:&|$)/.test(location.search)) cardNote.hidden = false;
+
   var form = document.getElementById('pre');
   if (!form) return;
   var est = $('#estimate'), msg = $('#formMsg'), btn = $('#submitBtn');

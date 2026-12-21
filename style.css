@@ -274,3 +274,13 @@ a.way:hover{background:#fff}
 }
 @media (prefers-reduced-motion:reduce){.totop{transition:none}}
 @media (min-width:1100px){.pillars{grid-template-columns:repeat(4,1fr);gap:36px}}
+
+/* 明信片掃進來才顯示的提示列 */
+.card-note{background:var(--paper);color:var(--green);border-bottom:2px solid var(--straw)}
+.card-note .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding-top:12px;padding-bottom:12px}
+.card-note p{font-size:14px;line-height:1.75;margin:0}
+.card-note b{font-family:var(--serif);font-weight:700;margin-right:8px}
+.card-note span{color:var(--ink)}
+.card-note a{display:inline-flex;gap:8px;font-family:var(--serif);font-weight:700;font-size:14px;color:var(--green);text-decoration:none;border-bottom:1px solid var(--straw);white-space:nowrap}
+.card-note a i{font-style:normal;font-family:var(--mono);font-weight:400}
+@media (max-width:599px){.card-note b{display:block;margin:0}}

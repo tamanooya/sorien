@@ -22,9 +22,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body id="top">
+
+<!-- 只有掃明信片 QR（?from=card）進來的人看得到 -->
+<div class="card-note" id="cardNote" hidden>
+  <div class="wrap">
+    <p><b>謝謝您品嚐 Sorien 的芒果雪酪。</b><span>芒果雪酪 2027 年會繼續製作，可與主力商品芒果 Gelato 一併預購。</span></p>
+    <a href="#preorder">前往預購<i aria-hidden="true">↓</i></a>
+  </div>
+</div>
 
 <!-- 首屏 -->
 <header class="hero">
@@ -411,6 +419,6 @@
 <a class="totop" id="toTop" href="#top" aria-label="回到頁面頂端"><span aria-hidden="true">↑</span><small>TOP</small></a>
 
 <script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
