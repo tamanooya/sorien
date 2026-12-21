@@ -204,7 +204,7 @@ details .small{margin:0 0 4px}
   .sec{padding:110px 0}
   h2{font-size:36px}
   .two{grid-template-columns:1.1fr .9fr;gap:72px;align-items:center}
-  .pillars{grid-template-columns:repeat(3,1fr);gap:36px}
+  .pillars{grid-template-columns:repeat(2,1fr);gap:36px 48px}
   .pillars li,.pillars li:last-child{border-bottom:0;display:block}
   .pillars .num{display:block;margin-bottom:8px}
   .cards{grid-template-columns:1fr 1fr}
@@ -273,3 +273,4 @@ a.way:hover{background:#fff}
   .totop{right:24px;bottom:24px}
 }
 @media (prefers-reduced-motion:reduce){.totop{transition:none}}
+@media (min-width:1100px){.pillars{grid-template-columns:repeat(4,1fr);gap:36px}}
