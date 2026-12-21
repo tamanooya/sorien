@@ -5,7 +5,7 @@
  */
 window.SORIEN = {
   endpoint: 'https://script.google.com/macros/s/AKfycbwGefr_qxbpu-11jSauc15wda-kvG91CAr33YTYVFz8AFVqGdDkp_zE9aq8idj5Ak64/exec',
-  lineUrl: '',
+  lineUrl: 'https://line.me/R/ti/p/@688lywnv',
   phone: '0979-629-375',
   phoneTel: '+886979629375',
   email: 'sorien.kosakunou@gmail.com',

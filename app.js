@@ -88,6 +88,7 @@
   if (C.lineUrl) {
     $$('.line-cta').forEach(function (el) { el.hidden = false; });
     ['lineBtn', 'lineBtn2'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = C.lineUrl; });
+    $$('.line-link').forEach(function (a) { a.href = C.lineUrl; });
   }
 
   function fail(text, el) {
