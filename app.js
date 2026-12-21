@@ -23,17 +23,14 @@
   var form = document.getElementById('pre');
   if (!form) return;
   var est = $('#estimate'), msg = $('#formMsg'), btn = $('#submitBtn');
-  var sorbetBox = $('.sorbet-qty', form);
 
   function num(name) {
     var el = form.elements[name];
     var v = parseInt(String(el.value).replace(/[^\d]/g, ''), 10);
     return isNaN(v) ? 0 : Math.max(0, Math.min(5000, v));
   }
-  function wantSorbet() {
-    var r = form.querySelector('input[name=wantSorbet]:checked');
-    return r ? r.value : '';
-  }
+  // 雪酪改成直接填杯數（選填）；後端的 wantSorbet 欄位由杯數推算
+  function wantSorbet() { return num('sorbet') > 0 ? 'yes' : 'no'; }
   function clean(v) { return String(v || '').trim(); }
 
   // 杯數快選
@@ -60,35 +57,32 @@
     });
   });
   form.addEventListener('input', update);
-  form.addEventListener('change', function (e) {
-    if (e.target.name === 'wantSorbet') sorbetBox.hidden = wantSorbet() !== 'yes';
-    update();
-  });
+  form.addEventListener('change', update);
 
   function update() {
     syncChips();
     var g = num('gelato');
-    var s = wantSorbet() === 'yes' ? num('sorbet') : 0;
+    var s = num('sorbet');
     if (!g && !s) { est.innerHTML = ''; return; }
     var lines = [];
     if (g) lines.push('芒果 Gelato ' + g + ' 杯 × 約 ' + P + ' ＝ 約 NT$ <b>' + fmt(g * P) + '</b>');
-    if (s) lines.push('芒果雪酪 ' + s + ' 杯（價格開做時通知）');
+    if (s) lines.push('芒果雪酪 ' + s + ' 杯（價格將於開賣時通知）');
     est.innerHTML = lines.join('<br>') +
-      '<span class="est-sub">成本價預估，不含運費。實際金額開賣時再跟你確認，現在不用付款。</span>';
+      '<span class="est-sub">以上為成本價預估，不含運費。實際金額將於開賣時與您確認，現在不需付款。</span>';
   }
 
   // 用 LINE 預購：打開 Sorien 的 LINE 聊天室並帶入預購格式（表單填了什麼就一起帶過去）
   function lineText() {
-    var g = num('gelato'), ws = wantSorbet(), s = ws === 'yes' ? num('sorbet') : 0;
+    var g = num('gelato'), s = num('sorbet');
     var ship = (form.querySelector('input[name=ship]:checked') || {}).value || '';
     return [
       '【Sorien 預購】',
       '姓名：' + clean(form.elements.name.value),
       '手機：' + clean(form.elements.phone.value),
-      'Gelato 杯數：' + (g || ''),
-      '雪酪杯數（想吃再填）：' + (s || ''),
-      '收件方式（7-11／宅配／還不確定）：' + ship,
-      '想說的話：' + clean(form.elements.note.value)
+      '芒果 Gelato 杯數：' + (g || ''),
+      '芒果雪酪杯數（選填）：' + (s || ''),
+      '收件方式（7-11／宅配／尚未決定）：' + ship,
+      '備註：' + clean(form.elements.note.value)
     ].join('\n');
   }
   function lineHref() {
@@ -130,11 +124,10 @@
   function validate(d) {
     $$('.bad', form).forEach(function (el) { el.classList.remove('bad'); });
     msg.textContent = '';
-    if (!d.name) return fail('請填姓名。', form.elements.name);
-    if (!/^(?:\+?886|0)\d{8,9}$/.test(d.phone)) return fail('手機號碼格式看起來不對，例：0912345678。', form.elements.phone);
-    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return fail('Email 格式看起來不對。', form.elements.email);
-    if (!d.wantSorbet) return fail('請選擇要不要再吃到芒果雪酪。', form.querySelector('input[name=wantSorbet]'));
-    if (d.gelato + d.sorbet < (C.minCups || 1)) return fail('請填想要的杯數。', form.elements.gelato);
+    if (!d.name) return fail('請填寫姓名。', form.elements.name);
+    if (!/^(?:\+?886|0)\d{8,9}$/.test(d.phone)) return fail('手機號碼格式似乎有誤，例如：0912345678。', form.elements.phone);
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return fail('Email 格式似乎有誤，請再確認。', form.elements.email);
+    if (d.gelato + d.sorbet < (C.minCups || 1)) return fail('請填寫預購杯數。', form.elements.gelato);
     if (!d.consent) return fail('請勾選同意個人資料蒐集告知。', form.elements.consent);
     return true;
   }
@@ -143,13 +136,14 @@
     e.preventDefault();
     var ws = wantSorbet();
     var d = {
+      // ws 由雪酪杯數推算（yes／no）
       name: clean(form.elements.name.value),
       phone: clean(form.elements.phone.value).replace(/[\s\-()]/g, ''),
       email: clean(form.elements.email.value),
       line: clean(form.elements.line.value),
       gelato: num('gelato'),
       wantSorbet: ws,
-      sorbet: ws === 'yes' ? num('sorbet') : 0,
+      sorbet: num('sorbet'),
       ship: (form.querySelector('input[name=ship]:checked') || {}).value || '',
       note: clean(form.elements.note.value),
       consent: form.elements.consent.checked,
@@ -169,28 +163,28 @@
         clearTimeout(timer);
         if (res && res.ok) return showDone(res, d);
         var map = {
-          rate: '短時間內送出太多次了，請稍後再試，或直接來電 ' + C.phone + '。',
-          phone: '手機號碼格式看起來不對，例：0912345678。',
-          email: 'Email 格式看起來不對。',
-          qty: '請填想要的杯數。',
-          busy: '登記的人有點多，請再按一次送出。'
+          rate: '短時間內送出次數較多，請稍後再試，或來電 ' + C.phone + ' 與我們聯絡。',
+          phone: '手機號碼格式似乎有誤，例如：0912345678。',
+          email: 'Email 格式似乎有誤，請再確認。',
+          qty: '請填寫預購杯數。',
+          busy: '目前登記人數較多，請再按一次送出。'
         };
-        fail(map[res && res.error] || ('送出時出了點問題，請再按一次。還是不行的話，直接來電 ' + C.phone + ' 或改用 LINE 預購。'));
+        fail(map[res && res.error] || ('送出時發生問題，請再試一次。若仍無法送出，請來電 ' + C.phone + ' 或改用 LINE 預購。'));
       })
       .catch(function () {
         clearTimeout(timer);
-        fail('網路好像不太穩，沒有送出去。請再按一次；還是不行的話，直接來電 ' + C.phone + ' 或改用 LINE 預購。');
+        fail('網路連線不穩定，資料尚未送出。請再試一次；若仍無法送出，請來電 ' + C.phone + ' 或改用 LINE 預購。');
       })
-      .then(function () { btn.disabled = false; btn.textContent = '送出預購登記（不用付款）'; });
+      .then(function () { btn.disabled = false; btn.textContent = '送出預購登記（不需付款）'; });
   });
 
   function showDone(res, d) {
     var parts = [];
     if (d.gelato) parts.push('芒果 Gelato ' + d.gelato + ' 杯');
-    parts.push(d.wantSorbet === 'yes' ? ('想再吃雪酪' + (d.sorbet ? ' ' + d.sorbet + ' 杯' : '')) : '雪酪這次先不用');
-    var g = d.gelato ? '預估約 NT$' + fmt(res.est != null ? res.est : d.gelato * P) + '（成本價，不含運費，開賣時確認）' : '';
+    if (d.sorbet) parts.push('芒果雪酪 ' + d.sorbet + ' 杯');
+    var g = d.gelato ? 'Gelato 預估約 NT$' + fmt(res.est != null ? res.est : d.gelato * P) + '（成本價，不含運費，實際金額於開賣時確認）' : '';
     $('#doneNo').textContent = res.no || '';
-    $('#doneSummary').textContent = d.name + '：' + parts.join('、') + (g ? '。' + g : '') + (d.ship ? '。收件：' + d.ship : '');
+    $('#doneSummary').textContent = d.name + ' 您好，已收到您的預購：' + parts.join('、') + (g ? '。' + g : '') + (d.ship ? '。收件方式：' + d.ship : '') + '。';
     form.hidden = true;
     $('#done').hidden = false;
     try { localStorage.setItem('sorien_pre_no', res.no || ''); } catch (_) {}
@@ -199,7 +193,6 @@
 
   $('#againBtn').addEventListener('click', function () {
     form.reset();
-    sorbetBox.hidden = true;
     est.innerHTML = '';
     msg.textContent = '';
     $('#done').hidden = true;
@@ -214,7 +207,7 @@
     if (prev) {
       var p = document.createElement('p');
       p.className = 'small';
-      p.textContent = '這支手機登記過了（編號 ' + prev + '）。再送一次的話，以最後一次為準。';
+      p.textContent = '此裝置先前已完成登記（編號 ' + prev + '）。如再次送出，將以最後一次登記為準。';
       $('.form-title', form).insertAdjacentElement('afterend', p);
     }
   } catch (_) {}
